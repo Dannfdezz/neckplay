@@ -1,8 +1,7 @@
 name: Build NeckPlay
 on:
   push:
-    paths:
-      - '.github/workflows/build.yml'
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,6 +22,9 @@ jobs:
           New-Item -ItemType Directory -Force bundle/portable_config/scripts
           Copy-Item mpv.conf,input.conf bundle/portable_config/
           Copy-Item scripts/* bundle/portable_config/scripts/
+          $version = "1.0.${{ github.run_number }}"
+          Set-Content bundle/portable_config/version.txt $version -Encoding ascii
+          (Get-Content installer.iss) -replace '^AppVersion=.*', "AppVersion=$version" | Set-Content installer.iss
           & bundle/NeckPlay.exe --version
           if ($LASTEXITCODE -ne 0) { throw 'mpv smoke test failed' }
       - name: Build installer
@@ -39,6 +41,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v1.0.0
-          if ($LASTEXITCODE -ne 0) { gh release create v1.0.0 --title "NeckPlay 1.0.0" --notes "Initial Windows preview" }
-          gh release upload v1.0.0 dist/NeckPlay-Setup.exe --clobber
+          $tag = "v1.0.${{ github.run_number }}"
+          gh release create $tag dist/NeckPlay-Setup.exe --target $env:GITHUB_SHA --title "NeckPlay $tag" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw 'Release failed' }
