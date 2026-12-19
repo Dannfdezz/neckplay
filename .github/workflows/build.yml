@@ -1,0 +1,44 @@
+name: Build NeckPlay
+on:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch mpv
+        shell: pwsh
+        run: |
+          $release = Invoke-RestMethod https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest
+          $asset = $release.assets | Where-Object { $_.name -match '^mpv-x86_64-.*\.7z$' -and $_.name -notmatch 'v3|dev|debug' } | Select-Object -First 1
+          if (!$asset) { throw 'No mpv x64 archive found' }
+          Invoke-WebRequest $asset.browser_download_url -OutFile mpv.7z
+          7z x mpv.7z -obundle
+          Rename-Item bundle/mpv.exe NeckPlay.exe
+          New-Item -ItemType Directory -Force bundle/portable_config/scripts
+          Copy-Item mpv.conf,input.conf bundle/portable_config/
+          Copy-Item scripts/* bundle/portable_config/scripts/
+          & bundle/NeckPlay.exe --version
+          if ($LASTEXITCODE -ne 0) { throw 'mpv smoke test failed' }
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeckPlay-Windows-x64
+          path: dist/NeckPlay-Setup.exe
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.0.0
+          if ($LASTEXITCODE -ne 0) { gh release create v1.0.0 --title "NeckPlay 1.0.0" --notes "Initial Windows preview" }
+          gh release upload v1.0.0 dist/NeckPlay-Setup.exe --clobber
