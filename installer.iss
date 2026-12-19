@@ -2,6 +2,10 @@
 AppId=NeckPlay
 AppName=NeckPlay
 AppVersion=1.0.0
+AppPublisher=NeckPlay
+AppPublisherURL=https://github.com/Dannfdezz/neckplay
+SetupIconFile=bundle\neckplay.ico
+UninstallDisplayIcon={app}\neckplay.ico
 DefaultDirName={localappdata}\NeckPlay
 PrivilegesRequired=lowest
 OutputDir=dist
@@ -12,9 +16,10 @@ ChangesAssociations=yes
 [Files]
 Source: "bundle\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 [Icons]
-Name: "{autoprograms}\NeckPlay"; Filename: "{app}\NeckPlay.exe"
+Name: "{autoprograms}\NeckPlay"; Filename: "{app}\NeckPlay.exe"; IconFilename: "{app}\neckplay.ico"
 [Registry]
 Root: HKCU; Subkey: "Software\Classes\NeckPlay.Video"; ValueType: string; ValueData: "NeckPlay Video"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\NeckPlay.Video\DefaultIcon"; ValueType: string; ValueData: "{app}\neckplay.ico,0"
 Root: HKCU; Subkey: "Software\Classes\NeckPlay.Video\shell\open\command"; ValueType: string; ValueData: """{app}\NeckPlay.exe"" ""%1"""
 Root: HKCU; Subkey: "Software\Classes\.mp4\OpenWithProgids"; ValueType: string; ValueName: "NeckPlay.Video"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.mkv\OpenWithProgids"; ValueType: string; ValueName: "NeckPlay.Video"; ValueData: ""; Flags: uninsdeletevalue

@@ -22,8 +22,16 @@ jobs:
           New-Item -ItemType Directory -Force bundle/portable_config/scripts
           Copy-Item mpv.conf,input.conf bundle/portable_config/
           Copy-Item scripts/* bundle/portable_config/scripts/
+          Copy-Item assets/neckplay.svg bundle/portable_config/
+          Copy-Item assets/neckplay.ico bundle/neckplay.ico
+          if ($LASTEXITCODE -ne 0) { throw 'Icon conversion failed' }
+          Copy-Item bundle/neckplay.ico bundle/portable_config/
+          $rcedit = Join-Path $env:RUNNER_TEMP 'rcedit.exe'
+          Invoke-WebRequest https://github.com/electron/rcedit/releases/latest/download/rcedit-x64.exe -OutFile $rcedit
           $version = "1.0.${{ github.run_number }}"
           Set-Content bundle/portable_config/version.txt $version -Encoding ascii
+          & $rcedit bundle/NeckPlay.exe --set-icon bundle/neckplay.ico --set-version-string ProductName NeckPlay --set-file-description 'NeckPlay video player'
+          if ($LASTEXITCODE -ne 0) { throw 'Executable icon embedding failed' }
           (Get-Content installer.iss) -replace '^AppVersion=.*', "AppVersion=$version" | Set-Content installer.iss
           & bundle/NeckPlay.exe --version
           if ($LASTEXITCODE -ne 0) { throw 'mpv smoke test failed' }

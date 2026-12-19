@@ -3,6 +3,8 @@ local ass=mp.create_osd_overlay('ass-events')
 local visible=true
 local last=mp.get_time()
 local buttons={}
+local preview={active=false,last=-1,original=0}
+local preview_file=mp.command_native({'expand-path','~~/thumb-preview.jpg'})
 local function time(t)
  t=math.max(0,math.floor(t or 0))
  return string.format('%d:%02d',math.floor(t/60),t%60)
@@ -30,6 +32,12 @@ local function draw()
  label(w-150,h-45,'OPEN',16)
  label(w-78,h-45,'FULL',16)
  if y>=h-76 and y<=h-54 and d>0 then label(math.max(20,math.min(w-80,x-20)),h-100,time(d*math.max(0,math.min(1,(x-20)/(w-40)))),18) end
+ if preview.active then
+  local px=math.max(12,math.min(w-212,x-100)); local py=math.max(12,h-190)
+  rect(px,py,px+200,py+112,'20232B')
+  label(px+10,py+10,'PREVIEW  '..time(preview.last),15)
+  label(px+10,py+38,'Captura de fotograma',13)
+ end
  ass.res_x=w;ass.res_y=h;ass.data=table.concat(out,'\n');ass:update()
 end
 mp.add_periodic_timer(0.1,function()
@@ -37,6 +45,20 @@ mp.add_periodic_timer(0.1,function()
  draw()
 end)
 mp.add_forced_key_binding('mouse_move','neck-move',function() last=mp.get_time();visible=true;draw() end)
+mp.add_periodic_timer(0.18,function()
+ local w,h=mp.get_osd_size(); local x,y=mp.get_mouse_pos(); local d=mp.get_property_number('duration',0)
+ if d<=0 or y<h-76 or y>h-54 or x<20 or x>w-20 then
+  preview.active=false; draw(); return
+ end
+ local target=d*math.max(0,math.min(1,(x-20)/(w-40)))
+ if math.abs(target-preview.last)<0.6 then return end
+ preview.active=true; preview.last=target; preview.original=mp.get_property_number('time-pos',0)
+ -- Keep a real frame capture for the preview and restore playback immediately.
+ mp.commandv('seek',target,'absolute','exact')
+ mp.commandv('screenshot-to-file',preview_file,'video')
+ mp.commandv('seek',preview.original,'absolute','exact')
+ draw()
+end)
 mp.add_forced_key_binding('MBTN_LEFT','neck-click',function()
  local w,h=mp.get_osd_size();local x,y=mp.get_mouse_pos()
  if visible and y>=h-76 and y<=h-54 then mp.commandv('seek',100*math.max(0,math.min(1,(x-20)/(w-40))),'absolute-percent','exact')
