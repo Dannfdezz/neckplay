@@ -34,6 +34,11 @@ local function draw()
  end
  if top then
   for i=0,9 do rect(0,i*5,w,i*5+5,'101010',string.format('%02X',65+i*18)) end
+  if y>=0 and y<50 then
+   if x>w-50 then rect(w-50,0,w,50,'2311E8')
+   elseif x>w-95 then rect(w-95,0,w-50,50,'555555','50')
+   elseif x>w-145 then rect(w-145,0,w-95,50,'555555','50') end
+  end
   label(20,12,'NeckPlay',17)
   label(w-130,10,'−',23)
   label(w-85,10,'□',23)
