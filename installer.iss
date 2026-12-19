@@ -29,5 +29,21 @@ Root: HKCU; Subkey: "Software\Classes\.mpeg\OpenWithProgids"; ValueType: string;
 Root: HKCU; Subkey: "Software\Classes\.mpg\OpenWithProgids"; ValueType: string; ValueName: "NeckPlay.Video"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.ogv\OpenWithProgids"; ValueType: string; ValueName: "NeckPlay.Video"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.3gp\OpenWithProgids"; ValueType: string; ValueName: "NeckPlay.Video"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "NeckPlay"; ValueData: "Software\NeckPlay\Capabilities"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "NeckPlay"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Reproductor de video NeckPlay"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mp4"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mkv"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".avi"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mov"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".webm"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".wmv"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".flv"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m4v"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ts"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mpeg"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mpg"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ogv"; ValueData: "NeckPlay.Video"
+Root: HKCU; Subkey: "Software\NeckPlay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".3gp"; ValueData: "NeckPlay.Video"
 [Run]
 Filename: "{app}\NeckPlay.exe"; Description: "Abrir NeckPlay"; Flags: nowait postinstall skipifsilent
