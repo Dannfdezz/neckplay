@@ -24,15 +24,17 @@ local function draw()
  local function label(a,b,s,size)
   out[#out+1]=string.format('{\\an7\\pos(%d,%d)\\fs%d\\fnSegoe UI\\bord1\\shad0}%s',a,b,size,s)
  end
- rect(0,h-76,w,h,'171717','38')
- rect(20,h-66,w-20,h-62,'555555')
- if d>0 then rect(20,h-66,20+(w-40)*math.min(1,p/d),h-62,'FFFFFF') end
- label(20,h-48,mp.get_property_bool('pause') and '▶' or 'Ⅱ',24)
- label(64,h-45,time(p)..' / '..time(d),17)
- label(w-245,h-45,'VOL '..math.floor(mp.get_property_number('volume',0)),16)
- label(w-150,h-45,'OPEN',16)
- label(w-78,h-45,'FULL',16)
- if y>=h-76 and y<=h-54 and d>0 then label(math.max(20,math.min(w-80,x-20)),h-100,time(d*math.max(0,math.min(1,(x-20)/(w-40)))),18) end
+ for i=0,15 do
+  rect(0,h-80+i*5,w,h-75+i*5,'101010',string.format('%02X',245-i*12))
+ end
+ rect(20,h-49,w-20,h-46,'777777','50')
+ if d>0 then rect(20,h-49,20+(w-40)*math.min(1,p/d),h-46,'FFFFFF') end
+ label(20,h-36,mp.get_property_bool('pause') and '▶' or 'Ⅱ',21)
+ label(58,h-32,time(p)..' / '..time(d),15)
+ label(w-145,h-35,mp.get_property_bool('mute') and '♩' or '♪',23)
+ label(w-100,h-35,'⊕',23)
+ label(w-52,h-35,'⛶',23)
+ if y>=h-58 and y<=h-40 and d>0 then label(math.max(20,math.min(w-80,x-20)),h-100,time(d*math.max(0,math.min(1,(x-20)/(w-40)))),18) end
  if preview.active then
   local px=math.max(12,math.min(w-212,x-100)); local py=math.max(12,h-190)
   rect(px,py,px+200,py+112,'20232B')
@@ -67,11 +69,11 @@ mp.add_forced_key_binding('MBTN_LEFT','neck-click',function(e)
  end
  if e.event~='down' and e.event~='press' then return end
  local w,h=mp.get_osd_size();local x,y=mp.get_mouse_pos()
- if visible and y>=h-82 and y<=h-54 then
+ if visible and y>=h-58 and y<=h-40 then
   dragging=e.event=='down';scrub(not dragging)
- elseif visible and y>h-54 and x>w-90 then mp.commandv('cycle','fullscreen')
- elseif visible and y>h-54 and x>w-160 then mp.commandv('script-message','neck-open')
- elseif visible and y>h-54 and x>w-260 then mp.commandv('cycle','mute')
+ elseif visible and y>h-40 and x>w-70 then mp.commandv('cycle','fullscreen')
+ elseif visible and y>h-40 and x>w-118 then mp.commandv('script-message','neck-open')
+ elseif visible and y>h-40 and x>w-165 then mp.commandv('cycle','mute')
  else mp.commandv('cycle','pause') end
  last=mp.get_time();visible=true;draw()
 end,{complex=true})
