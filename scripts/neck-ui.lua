@@ -17,13 +17,13 @@ local function draw()
  local d=mp.get_property_number('duration',0)
  local x,y=mp.get_mouse_pos()
  local out={}
- local function rect(a,b,c,e,color)
-  out[#out+1]=string.format('{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\p1}m %d %d l %d %d %d %d %d %d{\\p0}',color,a,b,c,b,c,e,a,e)
+ local function rect(a,b,c,e,color,alpha)
+  out[#out+1]=string.format('{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}m %d %d l %d %d %d %d %d %d{\\p0}',color,alpha or '00',a,b,c,b,c,e,a,e)
  end
  local function label(a,b,s,size)
   out[#out+1]=string.format('{\\an7\\pos(%d,%d)\\fs%d\\fnSegoe UI\\bord1\\shad0}%s',a,b,size,s)
  end
- rect(0,h-76,w,h,'171717')
+ rect(0,h-76,w,h,'171717','38')
  rect(20,h-66,w-20,h-62,'555555')
  if d>0 then rect(20,h-66,20+(w-40)*math.min(1,p/d),h-62,'FFFFFF') end
  label(20,h-48,mp.get_property_bool('pause') and '▶' or 'Ⅱ',24)
