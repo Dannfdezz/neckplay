@@ -1,6 +1,7 @@
 local mp=require 'mp'
 local ass=mp.create_osd_overlay('ass-events')
 local visible=true
+local dragging=false
 local last=mp.get_time()
 local buttons={}
 local preview={active=false,last=-1,original=0}
@@ -41,33 +42,39 @@ local function draw()
  ass.res_x=w;ass.res_y=h;ass.data=table.concat(out,'\n');ass:update()
 end
 mp.add_periodic_timer(0.1,function()
- if mp.get_time()-last>2 and not mp.get_property_bool('pause') then visible=false end
+ if not dragging and mp.get_time()-last>2 and not mp.get_property_bool('pause') then visible=false end
  draw()
 end)
-mp.add_forced_key_binding('mouse_move','neck-move',function() last=mp.get_time();visible=true;draw() end)
-mp.add_periodic_timer(0.18,function()
- local w,h=mp.get_osd_size(); local x,y=mp.get_mouse_pos(); local d=mp.get_property_number('duration',0)
- if d<=0 or y<h-76 or y>h-54 or x<20 or x>w-20 then
-  preview.active=false; draw(); return
+local last_seek=0
+local function scrub(final)
+ local w,h=mp.get_osd_size()
+ if w<=40 then return end
+ local x,y=mp.get_mouse_pos()
+ local now=mp.get_time()
+ if not final and now-last_seek<0.08 then return end
+ last_seek=now
+ mp.commandv('seek',100*math.max(0,math.min(1,(x-20)/(w-40))),'absolute-percent',final and 'exact' or 'keyframes')
+end
+mp.add_forced_key_binding('mouse_move','neck-move',function()
+ last=mp.get_time();visible=true
+ if dragging then scrub(false) end
+ draw()
+end)
+mp.add_forced_key_binding('MBTN_LEFT','neck-click',function(e)
+ if e.event=='up' then
+  if dragging then dragging=false;scrub(true);last=mp.get_time();draw() end
+  return
  end
- local target=d*math.max(0,math.min(1,(x-20)/(w-40)))
- if math.abs(target-preview.last)<0.6 then return end
- preview.active=true; preview.last=target; preview.original=mp.get_property_number('time-pos',0)
- -- Keep a real frame capture for the preview and restore playback immediately.
- mp.commandv('seek',target,'absolute','exact')
- mp.commandv('screenshot-to-file',preview_file,'video')
- mp.commandv('seek',preview.original,'absolute','exact')
- draw()
-end)
-mp.add_forced_key_binding('MBTN_LEFT','neck-click',function()
+ if e.event~='down' and e.event~='press' then return end
  local w,h=mp.get_osd_size();local x,y=mp.get_mouse_pos()
- if visible and y>=h-76 and y<=h-54 then mp.commandv('seek',100*math.max(0,math.min(1,(x-20)/(w-40))),'absolute-percent','exact')
+ if visible and y>=h-82 and y<=h-54 then
+  dragging=e.event=='down';scrub(not dragging)
  elseif visible and y>h-54 and x>w-90 then mp.commandv('cycle','fullscreen')
  elseif visible and y>h-54 and x>w-160 then mp.commandv('script-message','neck-open')
  elseif visible and y>h-54 and x>w-260 then mp.commandv('cycle','mute')
  else mp.commandv('cycle','pause') end
  last=mp.get_time();visible=true;draw()
-end)
+end,{complex=true})
 mp.set_property('osc','no')
 mp.add_key_binding('Ctrl+u','neck-update',function()
  mp.command_native_async({name='subprocess',args={'explorer.exe','https://github.com/Dannfdezz/neckplay/releases/latest'},playback_only=false},function() end)
